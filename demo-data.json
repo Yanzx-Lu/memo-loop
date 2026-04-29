@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "demo-001",
+      "title": "艾宾浩斯遗忘曲线",
+      "content": "德国心理学家艾宾浩斯(Hermann Ebbinghaus)发现的记忆遗忘规律。\n\n关键发现：\n- 遗忘在学习后20分钟开始\n- 1小时后保留约44%\n- 1天后保留约34%\n- 1个月后保留约21%\n\n核心启示：在遗忘临界点进行复习，可以用最少的时间达到最好的记忆效果。",
+      "tags": ["心理学", "学习方法"],
+      "createdAt": "2026-04-20",
+      "nextReviewAt": "2026-04-29",
+      "interval": 1,
+      "repetition": 3,
+      "efactor": 2.5,
+      "reviewHistory": [
+        { "date": "2026-04-20", "quality": 3 },
+        { "date": "2026-04-21", "quality": 4 },
+        { "date": "2026-04-24", "quality": 3 }
+      ]
+    },
+    {
+      "id": "demo-002",
+      "title": "JavaScript 闭包 Closure",
+      "content": "闭包是指函数能够记住并访问它的词法作用域，即使这个函数在当前作用域之外执行。\n\n```js\nfunction makeCounter() {\n  let count = 0;\n  return function() {\n    return ++count;\n  };\n}\nconst counter = makeCounter();\ncounter(); // 1\ncounter(); // 2\n```\n\n闭包的应用：\n- 数据私有化\n- 函数工厂\n- 柯里化\n- 防抖/节流",
+      "tags": ["前端", "JavaScript"],
+      "createdAt": "2026-04-22",
+      "nextReviewAt": "2026-04-29",
+      "interval": 1,
+      "repetition": 2,
+      "efactor": 2.3,
+      "reviewHistory": [
+        { "date": "2026-04-22", "quality": 2 },
+        { "date": "2026-04-23", "quality": 3 }
+      ]
+    },
+    {
+      "id": "demo-003",
+      "title": "HTTP 状态码 301 vs 302",
+      "content": "301 Moved Permanently（永久重定向）\n- 搜索引擎会更新 URL\n- 缓存友好\n- 用于域名变更、协议升级\n\n302 Found（临时重定向）\n- 搜索引擎保留原 URL\n- 每次请求都会重新访问原地址\n- 用于临时维护、A/B 测试",
+      "tags": ["网络", "HTTP"],
+      "createdAt": "2026-04-25",
+      "nextReviewAt": "2026-04-30",
+      "interval": 5,
+      "repetition": 1,
+      "efactor": 2.5,
+      "reviewHistory": [
+        { "date": "2026-04-25", "quality": 4 }
+      ]
+    },
+    {
+      "id": "demo-004",
+      "title": "SM-2 间隔重复算法",
+      "content": "由 Piotr Wozniak 提出的 SuperMemo-2 算法核心公式：\n\nEF' = EF + (0.1 - (5-q) × (0.08 + (5-q) × 0.02))\n\n其中 q 为评分(0-5)，EF 为简易度因子。\n\n间隔计算：\n- I(1) = 1天\n- I(2) = 3天\n- I(n) = I(n-1) × EF\n\n评分影响：\n- 完美回忆 → 间隔指数增长\n- 回忆失败 → 重置间隔",
+      "tags": ["算法", "学习方法"],
+      "createdAt": "2026-04-26",
+      "nextReviewAt": "2026-04-29",
+      "interval": 3,
+      "repetition": 2,
+      "efactor": 2.6,
+      "reviewHistory": [
+        { "date": "2026-04-26", "quality": 3 },
+        { "date": "2026-04-28", "quality": 4 }
+      ]
+    },
+    {
+      "id": "demo-005",
+      "title": "费曼学习法 Feynman Technique",
+      "content": "理查德·费曼提出的高效学习方法，分四步：\n\n1. 选择一个概念\n2. 假装教给一个孩子（用简单语言）\n3. 发现理解 gaps，回到源材料\n4. 简化和使用类比\n\n核心原则：如果你不能简单地解释它，你就还没有真正理解它。",
+      "tags": ["学习方法"],
+      "createdAt": "2026-04-27",
+      "nextReviewAt": "2026-04-29",
+      "interval": 2,
+      "repetition": 1,
+      "efactor": 2.5,
+      "reviewHistory": [
+        { "date": "2026-04-27", "quality": 3 }
+      ]
+    }
+  ],
+  "stats": {
+    "streakDays": 5,
+    "lastStudyDate": "2026-04-28",
+    "dailyGoal": 10
+  }
+}
