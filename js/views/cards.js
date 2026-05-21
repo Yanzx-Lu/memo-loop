@@ -124,7 +124,7 @@ const CardsView = {
                   <div class="flex items-start justify-between gap-3">
                     <div>
                       <h3 class="font-semibold text-gray-900">${this.escapeHtml(card.title)}</h3>
-                      <p class="text-sm text-gray-500 mt-1 line-clamp-2">${this.escapeHtml(card.content).substring(0, 120)}${card.content.length > 120 ? '...' : ''}</p>
+                      <p class="text-sm text-gray-500 mt-1 line-clamp-2">${(() => { const s = this.stripMarkdown(card.content); const e = this.escapeHtml(s); return e.substring(0, 120) + (s.length > 120 ? '...' : ''); })()}</p>
                     </div>
                     <div class="flex items-center gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition md:opacity-0">
                       <button onclick="CardsView.editCard('${card.id}')" class="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-primary transition">
@@ -204,15 +204,15 @@ const CardsView = {
     const modal = document.createElement('div');
     modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay';
     modal.innerHTML = `
-      <div class="absolute inset-0 bg-black/40" onclick="this.parentElement.remove()"></div>
-      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto page-fade-in">
-        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+      <div class="absolute inset-0 bg-black/40" onclick="CardsView.closeModal()"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto page-fade-in flex flex-col">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
           <h3 class="text-lg font-bold text-gray-900">${card ? '编辑卡片' : '添加新卡片'}</h3>
-          <button onclick="this.closest('.fixed').remove()" class="p-2 rounded-lg hover:bg-gray-100 text-gray-400">
+          <button onclick="CardsView.closeModal()" class="p-2 rounded-lg hover:bg-gray-100 text-gray-400">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-        <form onsubmit="CardsView.saveForm(event, '${card ? card.id : ''}')" class="p-6 space-y-4">
+        <form onsubmit="CardsView.saveForm(event, '${card ? card.id : ''}')" class="p-6 space-y-4 flex-1">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1.5">标题 / 问题</label>
             <input type="text" name="title" required value="${card ? this.escapeHtml(card.title) : ''}"
@@ -221,9 +221,7 @@ const CardsView = {
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1.5">详细内容 / 答案</label>
-            <textarea name="content" required rows="6"
-              placeholder="在这里写下详细的内容、解释、示例..."
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-indigo-100 outline-none transition resize-none">${card ? this.escapeHtml(card.content) : ''}</textarea>
+            <div id="card-editor" class="rounded-xl border border-gray-200 overflow-hidden"></div>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1.5">标签（用逗号分隔）</label>
@@ -233,13 +231,76 @@ const CardsView = {
               class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary focus:ring-2 focus:ring-indigo-100 outline-none transition">
           </div>
           <div class="flex gap-3 pt-2">
-            <button type="button" onclick="this.closest('.fixed').remove()" class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition">取消</button>
+            <button type="button" onclick="CardsView.closeModal()" class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition">取消</button>
             <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-primary text-white font-medium hover:bg-indigo-700 transition btn-press">${card ? '保存修改' : '添加卡片'}</button>
           </div>
         </form>
       </div>
     `;
     document.body.appendChild(modal);
+
+    // 初始化 Vditor 富文本编辑器
+    setTimeout(() => {
+      this._vditor = new Vditor('card-editor', {
+        mode: 'wysiwyg',
+        height: 400,
+        minHeight: 300,
+        lang: 'zh_CN',
+        placeholder: '在这里写下详细的内容、解释、示例...',
+        promptURLs: true,
+        link: {
+          click: (bom) => {
+            // wysiwyg 模式下点击链接时在新标签页打开
+            const a = bom.element;
+            if (a && a.href) {
+              window.open(a.href, '_blank');
+            }
+          }
+        },
+        toolbar: [
+          'headings', 'bold', 'italic', 'strike', '|',
+          'line', 'quote', 'list', 'ordered-list', 'check', '|',
+          'code', 'inline-code', '|',
+          'link', 'table', '|',
+          {
+            name: 'upload-image',
+            tip: '上传图片',
+            icon: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
+            click: () => {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = 'image/*';
+              input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                  const base64 = event.target.result;
+                  CardsView._vditor.insertValue(`\n![${file.name}](${base64})\n`);
+                };
+                reader.readAsDataURL(file);
+              };
+              input.click();
+            }
+          },
+          '|',
+          'undo', 'redo', '|',
+          'fullscreen', 'edit-mode'
+        ],
+        cache: { enable: false },
+        value: card ? card.content : '',
+        cdn: 'https://cdn.jsdelivr.net/npm/vditor@3.11.2',
+      });
+    }, 50);
+  },
+
+  closeModal() {
+    if (this._vditor) {
+      this._vditor.destroy();
+      this._vditor = null;
+    }
+    const modal = document.querySelector('.modal-overlay');
+    if (modal) modal.remove();
   },
 
   editCard(id) {
@@ -259,11 +320,13 @@ const CardsView = {
     const tagsStr = fd.get('tags').toString();
     const tags = tagsStr.split(/[,，]/).map(t => t.trim()).filter(t => t);
 
+    const content = this._vditor ? this._vditor.getValue().trim() : '';
+
     const existing = cardId ? Storage.getCard(cardId) : null;
     const card = {
       id: cardId || 'card-' + Date.now(),
       title: fd.get('title').toString().trim(),
-      content: fd.get('content').toString().trim(),
+      content,
       tags,
       createdAt: existing ? existing.createdAt : Algorithm.today(),
       nextReviewAt: existing ? existing.nextReviewAt : Algorithm.today(),
@@ -274,12 +337,46 @@ const CardsView = {
     };
 
     Storage.saveCard(card);
-    document.querySelector('.fixed.z-50')?.remove();
+    this.closeModal();
     this.render(this.container);
     App.updateNavCounts();
   },
 
   escapeHtml(text) {
     return App.escapeHtml(text);
+  },
+
+  stripMarkdown(text) {
+    if (!text) return '';
+    return text
+      // 代码块 → [代码]
+      .replace(/```[\s\S]*?```/g, ' [代码] ')
+      // 行内代码
+      .replace(/`([^`]+)`/g, '$1')
+      // 标题 #
+      .replace(/#{1,6}\s+/g, '')
+      // 粗体 ** __
+      .replace(/(\*\*|__)(.*?)\1/g, '$2')
+      // 斜体 * _
+      .replace(/(\*|_)(.*?)\1/g, '$2')
+      // 删除线 ~~
+      .replace(/~~(.*?)~~/g, '$1')
+      // 链接 [text](url)
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      // 图片 ![alt](url)
+      .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+      // 引用 >
+      .replace(/^>\s+/gm, '')
+      // 无序列表 - * +
+      .replace(/^[-*+]\s+/gm, '')
+      // 有序列表 1. 2.
+      .replace(/^\d+\.\s+/gm, '')
+      // 分隔线 ---
+      .replace(/^---+$/gm, '')
+      // 任务列表 - [x] - [ ]
+      .replace(/^-\s*\[[ x]\]\s*/gm, '')
+      // 合并多余空白
+      .replace(/\s+/g, ' ')
+      .trim();
   },
 };

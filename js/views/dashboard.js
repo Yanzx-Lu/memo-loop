@@ -121,7 +121,7 @@ const DashboardView = {
                           <p class="font-medium text-gray-900 truncate">${this.escapeHtml(card.title)}</p>
                           <div class="flex items-center gap-2 mt-1">
                             <span class="text-xs px-2 py-0.5 rounded-full ${Algorithm.getMasteryColor(card)}">${Algorithm.getMasteryLabel(card)}</span>
-                            ${card.tags.slice(0, 2).map(t => `<span class="text-xs text-gray-400">#${this.escapeHtml(t)}</span>`).join('')}
+                            ${(card.tags || []).slice(0, 2).map(t => `<span class="text-xs text-gray-400">#${this.escapeHtml(t)}</span>`).join('')}
                           </div>
                         </div>
                         <svg class="w-5 h-5 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>

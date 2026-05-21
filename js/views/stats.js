@@ -22,7 +22,7 @@ const StatsView = {
     const totalCards = cards.length;
     const dueCards = cards.filter(c => c.nextReviewAt <= today).length;
     const masteredCards = cards.filter(c => c.repetition >= 5 && c.efactor >= 2.5).length;
-    const learningCards = cards.filter(c => c.repetition < 5 && c.reviewHistory.length > 0).length;
+    const learningCards = cards.filter(c => c.reviewHistory.length > 0 && !(c.repetition >= 5 && c.efactor >= 2.5)).length;
     const newCards = cards.filter(c => c.reviewHistory.length === 0).length;
 
     // 复习趋势数据（近30天）

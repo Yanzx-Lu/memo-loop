@@ -4,19 +4,12 @@
 
 const Algorithm = {
   /**
-   * 根据评分计算新的复习状态
-   * @param {Object} card - 当前卡片
-   * @param {number} quality - 评分 1-4 (1生疏, 2一般, 3熟练, 4完美)
-   * @returns {Object} - 更新后的卡片字段
+   * 核心算法：根据当前状态和评分计算新状态
    */
-  review(card, quality) {
-    let { interval = 0, repetition = 0, efactor = 2.5 } = card;
-
-    // EF 下限保护
+  _computeNextState(interval, repetition, efactor, quality) {
     const MIN_EF = 1.3;
 
     if (quality >= 3) {
-      // 成功回忆
       if (repetition === 0) {
         interval = 1;
       } else if (repetition === 1) {
@@ -25,34 +18,36 @@ const Algorithm = {
         interval = Math.round(interval * efactor);
       }
       repetition += 1;
-
-      // 完美回忆时 EF 微增
       if (quality === 4) {
         efactor += 0.1;
       }
     } else {
-      // 回忆失败，重置
       interval = 1;
       repetition = 0;
       efactor -= 0.2;
     }
 
-    // EF 不能低于最小值
     efactor = Math.max(MIN_EF, efactor);
-
-    // 熟练但不是完美时，interval 打个小折扣
     if (quality === 3 && repetition > 1) {
       interval = Math.round(interval * 0.8);
       if (interval < 1) interval = 1;
     }
 
-    // 计算下次复习日期
-    const nextReviewAt = this.addDays(new Date(), interval);
+    return { interval, repetition, efactor };
+  },
 
+  /**
+   * 根据评分计算新的复习状态
+   * @param {Object} card - 当前卡片
+   * @param {number} quality - 评分 1-4 (1生疏, 2一般, 3熟练, 4完美)
+   * @returns {Object} - 更新后的卡片字段
+   */
+  review(card, quality) {
+    let { interval = 0, repetition = 0, efactor = 2.5 } = card;
+    const result = this._computeNextState(interval, repetition, efactor, quality);
+    const nextReviewAt = this.addDays(new Date(), result.interval);
     return {
-      interval,
-      repetition,
-      efactor,
+      ...result,
       nextReviewAt: this.formatDate(nextReviewAt),
     };
   },
@@ -151,27 +146,8 @@ const Algorithm = {
    */
   previewNextInterval(card, quality) {
     let { interval = 0, repetition = 0, efactor = 2.5 } = card;
-    const MIN_EF = 1.3;
-
-    if (quality >= 3) {
-      if (repetition === 0) interval = 1;
-      else if (repetition === 1) interval = 3;
-      else interval = Math.round(interval * efactor);
-      repetition += 1;
-      if (quality === 4) efactor += 0.1;
-    } else {
-      interval = 1;
-      repetition = 0;
-      efactor -= 0.2;
-    }
-
-    efactor = Math.max(MIN_EF, efactor);
-    if (quality === 3 && repetition > 1) {
-      interval = Math.round(interval * 0.8);
-      if (interval < 1) interval = 1;
-    }
-
-    return interval;
+    const result = this._computeNextState(interval, repetition, efactor, quality);
+    return result.interval;
   },
 
   /**

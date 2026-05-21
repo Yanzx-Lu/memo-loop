@@ -98,6 +98,5 @@ const Router = {
    */
   init() {
     window.addEventListener('hashchange', () => this.resolve());
-    window.addEventListener('load', () => this.resolve());
   },
 };

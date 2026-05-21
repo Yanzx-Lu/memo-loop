@@ -102,7 +102,7 @@ const ReviewView = {
                 <span class="text-xs text-gray-400">已复习 ${card.reviewHistory.length} 次</span>
               </div>
               <h3 class="text-xl font-bold text-gray-900 mb-4">${this.escapeHtml(card.title)}</h3>
-              <div class="text-gray-700 whitespace-pre-wrap text-base leading-relaxed">${this.formatContent(card.content)}</div>
+              <div id="review-card-content" class="text-gray-700 text-base leading-relaxed"></div>
             </div>
 
             <!-- 评分区 -->
@@ -146,6 +146,24 @@ const ReviewView = {
 
     // 键盘快捷键
     this.setupKeyboard();
+
+    // 背面内容用 Vditor 渲染 Markdown
+    if (this.isFlipped && this.currentCard) {
+      setTimeout(() => {
+        const el = document.getElementById('review-card-content');
+        if (el && typeof Vditor !== 'undefined') {
+          Vditor.preview(el, this.currentCard.content, {
+            theme: { current: 'light' },
+            hljs: { style: 'github', lineNumber: true },
+            cdn: 'https://cdn.jsdelivr.net/npm/vditor@3.11.2',
+            transform: (html) => {
+              // 链接在新标签页打开
+              return html.replace(/<a\s/g, '<a target="_blank" rel="noopener noreferrer" ');
+            }
+          });
+        }
+      }, 0);
+    }
   },
 
   flip() {
@@ -272,10 +290,7 @@ const ReviewView = {
     }
   },
 
-  formatContent(text) {
-    // 简单格式化：代码块保留
-    return this.escapeHtml(text);
-  },
+
 
   escapeHtml(text) {
     return App.escapeHtml(text);
